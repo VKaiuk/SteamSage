@@ -51,6 +51,8 @@ INSTALLED_APPS = [
     'games',
 ]
 
+AUTH_USER_MODEL = "core.User"
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     "corsheaders.middleware.CorsMiddleware",
@@ -163,4 +165,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "games.tasks.schedule_price_updates",
         "schedule": 300.0,
     },
+}
+
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
 }

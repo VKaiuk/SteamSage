@@ -11,6 +11,11 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+import os
+
+from datetime import timedelta
+from dotenv import load_dotenv
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -127,3 +132,34 @@ STATIC_URL = 'static/'
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
 ]
+
+# Redis receives task messages submitted by Django.
+CELERY_BROKER_URL = os.getenv(
+    "REDIS_URL",
+    "redis://127.0.0.1:6379/0"
+)
+
+CELERY_TASK_SERIALIZER = "json"
+
+CELERY_ACCEPT_CONTENT = ["json"]
+
+CELERY_TASK_IGNORE_RESULT = True
+
+# SQLite does not handle many simultaneous writes well.
+# Start with one task execution slot per worker.
+CELERY_WORKER_CONCURRENCY = 1
+
+# Limit how many immediate tasks the worker reserves
+# ahead of execution.
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+
+CELERY_TIMEZONE = TIME_ZONE
+
+CELERY_BEAT_SCHEDULE = {
+    "schedule-game-price-updates": {
+        "task": "games.tasks.schedule_price_updates",
+        "schedule": 300.0,
+    },
+}

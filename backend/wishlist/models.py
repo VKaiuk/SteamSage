@@ -13,6 +13,7 @@ class WishlistItem(models.Model):
         on_delete=models.CASCADE,
         related_name="wishlist_items"
     )
+    last_seen_price = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

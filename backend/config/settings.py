@@ -14,6 +14,7 @@ from pathlib import Path
 import os
 
 from datetime import timedelta
+from celery.schedules import crontab
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
 
     'corsheaders',
     'rest_framework',
+    'rest_framework_simplejwt',
     'django_filters',
     
     'core',
@@ -166,7 +168,15 @@ CELERY_BEAT_SCHEDULE = {
         "task": "games.tasks.schedule_price_updates",
         "schedule": 300.0,
     },
+    "send-price-drop-digests": {
+        "task": "wishlist.tasks.send_price_drop_digests",
+        "schedule": crontab(hour=1, minute=0),
+    },
 }
+
+# Prints emails in the worker's terminal instead of sending them.
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "SteamSage <noreply@example.com>"
 
 
 REST_FRAMEWORK = {

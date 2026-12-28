@@ -20,7 +20,12 @@ class WishlistItemSerializer(serializers.ModelSerializer):
         fields = ["id", "steam_id", "game", "created_at"]
 
     def create(self, validated_data):
-        item, created = WishlistItem.objects.get_or_create(**validated_data)
+        item, created = WishlistItem.objects.get_or_create(
+            **validated_data,
+            defaults={
+                "last_seen_price": validated_data["game"].current_price
+            }
+        )
 
         if not created:
             raise serializers.ValidationError(

@@ -1,0 +1,133 @@
+import os
+import requests
+from dotenv import load_dotenv
+
+load_dotenv()
+
+BASE_URL = "https://store.steampowered.com/api"
+
+STEAM_COUNTRY = os.getenv("STEAM_COUNTRY", "ca")
+STEAM_LANGUAGE = os.getenv("STEAM_LANGUAGE", "en")
+
+class SteamAPIError(Exception):
+    pass
+
+class SteamTemporaryError(SteamAPIError):
+    pass
+
+class SteamRateLimitError(SteamTemporaryError):
+    pass
+
+class SteamNotFoundGameError(SteamAPIError):
+    pass
+
+def steam_request(endpoint, params=None):
+    url = f"{BASE_URL}/{endpoint}"
+
+    try:
+        response = requests.get(url, params=params, timeout=15)
+    except (requests.Timeout, requests.ConnectionError) as error:
+        raise SteamTemporaryError("Steam request failed") from error
+
+    if response.status_code == 429:
+        raise SteamRateLimitError("Steam rate limit reached")
+
+    if response.status_code >= 500:
+        raise SteamTemporaryError(f"Steam server error: {response.status_code}")
+
+    response.raise_for_status()
+    return response.json()
+
+def transform_game(data):
+    is_free = data.get("is_free", False)
+    price = data.get("price_overview")
+
+    current_price = None
+    original_price = None
+    discount_percent = 0
+
+    currency = "CAD"
+
+    if price:
+        currency = price.get("currency")
+
+        if currency != "CAD":
+            raise SteamAPIError(
+                f"Unexpected currency: {currency}"
+            )
+
+        try:
+            current_price = price["final"]
+            original_price = price["initial"]
+            discount_percent = price["discount_percent"]
+        except KeyError as error:
+            raise SteamAPIError(
+                "Steam returned incomplete price information"
+            ) from error
+
+    elif is_free:
+        current_price = 0
+        original_price = 0
+
+    return {
+        "steam_id": data["steam_appid"],
+        "title": data["name"],
+        "description": data.get("short_description", ""),
+        "header_image": data.get("header_image", ""),
+        "is_free": is_free,
+        "current_price": current_price,
+        "original_price": original_price,
+        "discount_percent": discount_percent,
+        "currency": currency
+    }
+
+def get_game_details(steam_id):
+    params = {
+        "appids": steam_id,
+        "cc": STEAM_COUNTRY,
+        "l": STEAM_LANGUAGE
+    }
+
+    response = steam_request(
+        "appdetails",
+        params=params
+    )
+
+    result = response.get(str(steam_id))
+
+    if not result or not result.get("success"):
+        raise SteamNotFoundGameError(
+            f"Steam application {steam_id} is unavailable"
+        )
+    
+    data = result.get("data") or {}
+
+    if data.get("type") != "game":
+        raise SteamAPIError(
+            "This Steam Application is not the game"
+        )
+
+    return transform_game(data)
+    
+
+def search_games(query):
+
+    query = query.strip()
+
+    if not query:
+        return []
+
+    params = {
+        "term": query,
+        "cc": STEAM_COUNTRY,
+        "l": STEAM_LANGUAGE,
+    }
+
+    response = steam_request(
+        "storesearch/",
+        params=params
+    )
+
+    items = response.get("items") or []
+    
+    return items

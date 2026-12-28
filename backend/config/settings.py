@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     
     'core',
     'games',
+    'wishlist',
 ]
 
 AUTH_USER_MODEL = "core.User"

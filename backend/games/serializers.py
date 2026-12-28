@@ -9,7 +9,6 @@ class GameSerializer(serializers.ModelSerializer):
             "id",
             "steam_id",
             "title",
-            "description",
             "header_image",
             "is_free",
             "current_price",

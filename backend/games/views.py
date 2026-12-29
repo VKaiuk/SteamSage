@@ -13,7 +13,6 @@ from rest_framework.views import APIView
 
 
 from .services.steam_api import search_games
-from .exceptions import import_game_or_error
 from .services.steam_api import SteamTemporaryError, SteamAPIError, SteamRateLimitError
 from .services.analytics import get_game_analytics
 from .serializers import GameDetailsSerializer, GameSerializer, GameSearchSerializer, PriceHistorySerializer
@@ -50,7 +49,11 @@ class GameDetailView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, steam_id):
-        game = import_game_or_error(steam_id)
+        game = get_object_or_404(
+            Game,
+            steam_id=steam_id,
+            is_tracked=True
+        )
         data = GameDetailsSerializer(game).data
 
         data["is_wishlisted"] = (

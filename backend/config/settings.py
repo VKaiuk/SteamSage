@@ -169,6 +169,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "wishlist.tasks.send_price_drop_digests",
         "schedule": crontab(hour=1, minute=0),
     },
+    "import-games": {
+        "task": "games.tasks.import_game",
+        "schedule": crontab(hour=0, minute=0),
+    },
 }
 
 # Prints emails in the worker's terminal instead of sending them.

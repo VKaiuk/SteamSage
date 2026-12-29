@@ -6,6 +6,8 @@ load_dotenv()
 
 BASE_URL = "https://store.steampowered.com/api"
 
+APP_LIST_URL = "https://api.steampowered.com/IStoreService/GetAppList/v1/"
+STEAM_API_KEY = os.getenv("STEAM_API_KEY")
 STEAM_COUNTRY = os.getenv("STEAM_COUNTRY", "ca")
 STEAM_LANGUAGE = os.getenv("STEAM_LANGUAGE", "en")
 
@@ -22,10 +24,8 @@ class SteamNotFoundGameError(SteamAPIError):
     pass
 
 def steam_request(endpoint, params=None):
-    url = f"{BASE_URL}/{endpoint}"
-
     try:
-        response = requests.get(url, params=params, timeout=15)
+        response = requests.get(endpoint, params=params, timeout=15)
     except (requests.Timeout, requests.ConnectionError) as error:
         raise SteamTemporaryError("Steam request failed") from error
 
@@ -89,7 +89,7 @@ def get_game_details(steam_id):
     }
 
     response = steam_request(
-        "appdetails",
+        f"{BASE_URL}/appdetails",
         params=params
     )
 
@@ -124,10 +124,55 @@ def search_games(query):
     }
 
     response = steam_request(
-        "storesearch/",
+        f"{BASE_URL}/storesearch/",
         params=params
     )
 
     items = response.get("items") or []
     
     return items
+
+def get_steam_game_list(last_appid=0):
+    response = steam_request(
+        APP_LIST_URL,
+        params={
+            "key": STEAM_API_KEY,
+            "last_appid": last_appid,
+            "max_results": 10000,
+        }
+    ).get("response") or {}
+
+    next_appid = response.get("last_appid") if response.get("have_more_results") else None
+
+    return response.get("apps") or [], next_appid
+
+
+def get_prices(steam_ids):
+    response = steam_request(
+        f"{BASE_URL}/appdetails",
+        params={
+            "appids": ",".join(str(steam_id) for steam_id in steam_ids),
+            "filters": "price_overview",
+            "cc": STEAM_COUNTRY,
+        }
+    )
+
+    if not response:
+        raise SteamAPIError("Steam returned no prices")
+
+    prices = {}
+
+    for steam_id in steam_ids:
+        result = response.get(str(steam_id)) or {}
+        price = (result.get("data") or {}).get("price_overview")
+
+        if price and price["currency"] != "CAD":
+            price = None
+
+        prices[steam_id] = price and {
+            "current_price": price["final"],
+            "original_price": price["initial"],
+            "discount_percent": price["discount_percent"],
+        }
+
+    return prices

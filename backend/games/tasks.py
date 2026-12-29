@@ -1,18 +1,21 @@
-from celery import shared_task
 import logging
+from datetime import timedelta
+from itertools import batched
 
+from celery import shared_task
 from django.db.models import Q
 from django.utils import timezone
-from datetime import timedelta
 
-from .services.steam_api import SteamTemporaryError
-from .services.price_tracker import track_game
 from .models import Game
+from .services.price_tracker import save_catalogue, save_prices
+from .services.steam_api import SteamTemporaryError, get_steam_game_list, get_prices
 
 logger = logging.getLogger(__name__)
 
 PRICE_CHECK_INTERVAL = timedelta(hours=6)
-BATCH_SIZE = 20
+BATCH_SIZE = 100 
+BATCHES_PER_RUN = 40  
+
 
 def game_due_for_update():
     threshold = timezone.now() - PRICE_CHECK_INTERVAL
@@ -24,56 +27,35 @@ def game_due_for_update():
         Q(last_checked_at__lte=threshold)
     )
 
-@shared_task(
-    autoretry_for=(SteamTemporaryError,),
-    retry_backoff = 60,
-    retry_backoff_max = 900,
-    max_retries = 3,
-    retry_jitter = True,
-    rate_limit = "10/m"
-)
-def import_game(steam_id):
-    if Game.objects.filter(
-        steam_id=steam_id,
-        is_tracked=True
-    ).exists():
-        logger.info("Game %s already tracked", steam_id)
-        return
-
-    game = track_game(steam_id)
-
-    if not game.is_tracked:
-        game.is_tracked = True
-        game.save(
-            update_fields=[
-                "is_tracked",
-                "updated_at"
-            ]
-        )
-
-    logger.info("Imported game %s", game.title)
-
 
 @shared_task(
     autoretry_for=(SteamTemporaryError,),
-    retry_backoff = 60,
-    retry_backoff_max = 900,
-    max_retries = 3,
-    retry_jitter = True,
-    rate_limit = "10/m"
+    retry_backoff=60,
+    retry_backoff_max=900,
+    max_retries=3,
+    retry_jitter=True
 )
-def refresh_game_price(steam_id):
+def import_game():
+    last_appid = 0
+    total = 0
 
-    if not game_due_for_update().filter(
-        steam_id=steam_id
-    ).exists():
-        logger.info("Skipping game %s: not due update", steam_id)
+    while True:
+        apps, last_appid = get_steam_game_list(last_appid)
+        save_catalogue(apps)
+        total += len(apps)
 
-        return
+        if not last_appid:
+            break
 
-    game = track_game(steam_id)
+    logger.info("Imported %s games from Steam", total)
 
-    logger.info("Game %s successfully tracked.", game.title)
+@shared_task(rate_limit="10/m", expires=300)
+def refresh_game_price(steam_ids):
+    prices = get_prices(steam_ids)
+    save_prices(steam_ids, prices)
+
+    logger.info("Updated prices of %s games", len(steam_ids))
+
 
 @shared_task
 def schedule_price_updates():
@@ -83,14 +65,11 @@ def schedule_price_updates():
     ).values_list(
         "steam_id",
         flat=True
-    )[:BATCH_SIZE]
+    )[:BATCH_SIZE * BATCHES_PER_RUN]
 
     steam_ids = list(games)
 
-    for steam_id in steam_ids:
-        refresh_game_price.delay(steam_id)
+    for batch in batched(steam_ids, BATCH_SIZE):
+        refresh_game_price.delay(batch)
 
-    logger.info(
-        "Scheduled %s price update tasks",
-        len(steam_ids)
-    )
+    logger.info("Scheduled price updates for %s games", len(steam_ids))

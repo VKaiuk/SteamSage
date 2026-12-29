@@ -1,15 +1,17 @@
 from rest_framework import serializers
 
 from games.serializers import GameSerializer
-from games.exceptions import import_game_or_error
+from games.models import Game
 
 from .models import WishlistItem
 
 class WishlistItemSerializer(serializers.ModelSerializer):
-    steam_id = serializers.IntegerField(
-        min_value=1,
-        max_value=2147483647,
-        write_only=True
+    steam_id = serializers.SlugRelatedField(
+        source="game",
+        slug_field="steam_id",
+        queryset=Game.objects.filter(is_tracked=True),
+        write_only=True,
+        error_messages={"does_not_exist": "This game is not tracked."},
     )
     game = GameSerializer(read_only=True)
 
@@ -18,14 +20,10 @@ class WishlistItemSerializer(serializers.ModelSerializer):
         fields = ["id", "steam_id", "game", "created_at"]
 
     def create(self, validated_data):
-        # Adds the game to the database if we don't have it yet.
-        game = import_game_or_error(validated_data["steam_id"])
-
         item, created = WishlistItem.objects.get_or_create(
-            user=validated_data["user"],
-            game=game,
+            **validated_data,
             defaults={
-                "last_seen_price": game.current_price
+                "last_seen_price": validated_data["game"].current_price
             }
         )
 

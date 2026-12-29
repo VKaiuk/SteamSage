@@ -8,8 +8,9 @@ import {
     fetchPriceHistory,
     fetchGameAnalytics
 } from "../api/games";
+import { useAuth } from "./useAuth";
 
-
+// fetch doesn't throw on 4xx/5xx, so throw here to let useQuery set its error.
 async function getData(res, message){
     if (!res.ok) {
         const err = await res.json()
@@ -54,8 +55,11 @@ export function useSteamSearch(query = ""){
 }
 
 export function useGame(steamId){
+    const { user } = useAuth()
+
     return useQuery({
-        queryKey: ["games", "detail", steamId],
+        // The user is part of the key because the response has is_wishlisted.
+        queryKey: ["games", "detail", steamId, user?.id],
         queryFn: async () => getData(await fetchGame(steamId), "Failed to load game."),
         enabled: !!steamId
     })

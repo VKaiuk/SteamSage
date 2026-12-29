@@ -49,12 +49,6 @@ class PriceHistorySerializer(serializers.ModelSerializer):
             "recorded_at"
         ]
 
-class GameTrackSerializer(serializers.Serializer):
-    steam_id = serializers.IntegerField(
-        min_value=1,
-        max_value=2147483647
-    )
-
 class GameSearchSerializer(serializers.Serializer):
     query = serializers.CharField(
         min_length=1,

@@ -42,10 +42,3 @@ export async function fetchPriceHistory(steamId, params){
 export async function fetchGameAnalytics(steamId){
     return apiClient(`/games/${steamId}/analytics/`)
 }
-
-export async function trackGame({steamId}){
-    return apiClient('/games/track/', {
-        method: "POST",
-        body: JSON.stringify({steam_id: steamId})
-    })
-}

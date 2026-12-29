@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework.response import Response
 from rest_framework import status, filters, generics
 from .models import Game, PriceHistory
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny
 from .filters import GameFilters
 from .pagination import GamePagination, PriceHistoryPagination
 from django_filters.rest_framework import DjangoFilterBackend
@@ -13,10 +13,10 @@ from rest_framework.views import APIView
 
 
 from .services.steam_api import search_games
-from .tasks import import_game
+from .exceptions import import_game_or_error
 from .services.steam_api import SteamTemporaryError, SteamAPIError, SteamRateLimitError
 from .services.analytics import get_game_analytics
-from .serializers import GameDetailsSerializer, GameSerializer, GameSearchSerializer, GameTrackSerializer, PriceHistorySerializer
+from .serializers import GameDetailsSerializer, GameSerializer, GameSearchSerializer, PriceHistorySerializer
 # Create your views here.
 
 class GameListView(generics.ListAPIView):
@@ -46,14 +46,19 @@ class GameListView(generics.ListAPIView):
             is_tracked=True
         ).defer("description")
 
-class GameDetailView(generics.RetrieveAPIView):
+class GameDetailView(APIView):
     permission_classes = [AllowAny]
-    serializer_class = GameDetailsSerializer
 
-    queryset =  Game.objects.filter(
-        is_tracked = True
-    )
-    lookup_field = "steam_id"
+    def get(self, request, steam_id):
+        game = import_game_or_error(steam_id)
+        data = GameDetailsSerializer(game).data
+
+        data["is_wishlisted"] = (
+            request.user.is_authenticated
+            and game.wishlist_items.filter(user=request.user).exists()
+        )
+
+        return Response(data)
 
 class GameDealsView(GameListView):
     ordering = ['-discount_percent', "id"]
@@ -125,41 +130,6 @@ class GameSearchView(APIView):
 
         return Response(games)
 
-
-class GameTrackView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def post(self, request):
-        serializer = GameTrackSerializer(
-            data=request.data
-        )
-        serializer.is_valid(raise_exception=True)
-        steam_id = serializer.validated_data["steam_id"]
-
-        if Game.objects.filter(
-            steam_id=steam_id,
-            is_tracked=True
-        ).exists():
-            return Response(
-                {"detail": "Game is already tracked."},
-                status=status.HTTP_409_CONFLICT
-            )
-
-        try:
-            task = import_game.delay(steam_id)
-        except Exception:
-            return Response(
-                {"detail": "Task queue is unavailable."},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE
-            )
-        return Response(
-            {
-                "detail": "Game import has been queued.",
-                "steam_id": steam_id,
-                "task_id": task.id,
-            },
-            status=status.HTTP_202_ACCEPTED
-        )
 
 class GameAnalyticsView(APIView):
     permission_classes = [AllowAny]

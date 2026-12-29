@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework.response import Response
 from rest_framework import status, filters, generics
 from .models import Game, PriceHistory
-from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from .filters import GameFilters
 from .pagination import GamePagination, PriceHistoryPagination
 from django_filters.rest_framework import DjangoFilterBackend
@@ -89,9 +89,7 @@ class PriceHistoryView(generics.ListAPIView):
             is_tracked=True
         )
 
-        return PriceHistory.objects.filter(
-            game=game
-        ).order_by(
+        return PriceHistory.objects.filter(game=game).order_by(
             "-recorded_at",
             "-id"
         )
@@ -129,7 +127,7 @@ class GameSearchView(APIView):
 
 
 class GameTrackView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
         serializer = GameTrackSerializer(

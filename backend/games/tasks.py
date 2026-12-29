@@ -3,7 +3,7 @@ from datetime import timedelta
 from itertools import batched
 
 from celery import shared_task
-from django.db.models import Q
+from django.db.models import Q, F
 from django.utils import timezone
 
 from .models import Game
@@ -60,7 +60,7 @@ def refresh_game_price(steam_ids):
 @shared_task
 def schedule_price_updates():
     games = game_due_for_update().order_by(
-        "last_checked_at",
+        F("last_checked_at").asc(nulls_first=True),
         "id"
     ).values_list(
         "steam_id",

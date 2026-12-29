@@ -1,0 +1,29 @@
+name: Update games
+
+on:
+  schedule:
+    - cron: "0 9 * * *"   # every day at 9:00 UTC
+  workflow_dispatch:       # adds a "Run workflow" button
+
+concurrency: update-games  # never two at once
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SECRET_KEY: ${{ secrets.SECRET_KEY }}
+      STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+      STEAM_COUNTRY: ca
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python manage.py migrate
+      - run: python -u manage.py update_games

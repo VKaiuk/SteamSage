@@ -38,6 +38,7 @@ async function apiClient(endpoint, options = {}){
             newAccessToken = await promiseRefresh
         } catch {
             _onLogout?.()
+            return res
         }
 
         res = await fetch(`${BASE_URL}${endpoint}`, {

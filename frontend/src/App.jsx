@@ -5,16 +5,18 @@ import DealsPage from "./pages/DealsPage";
 import GameDetailPage from "./pages/GameDetailPage";
 import GamesPage from "./pages/GamesPage";
 import HistoricalLowsPage from "./pages/HistoricalLowsPage";
+import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import RegisterPage from "./pages/RegisterPage";
+import WishlistPage from "./pages/WishlistPage";
 
 function App(){
     return (
         <BrowserRouter>
             <Routes>
                 <Route element={<Layout />}>
-                    <Route path="/" element={<h1 className="text-2xl">SteamSage</h1>} />
+                    <Route path="/" element={<HomePage />} />
                     <Route path="/games" element={<GamesPage />} />
                     <Route path="/games/:steamId" element={<GameDetailPage />} />
                     <Route path="/deals" element={<DealsPage />} />
@@ -23,7 +25,7 @@ function App(){
                     <Route path="/register" element={<RegisterPage />} />
 
                     <Route element={<ProtectedRoute />}>
-                        <Route path="/wishlist" element={<h1 className="text-2xl">Wishlist</h1>} />
+                        <Route path="/wishlist" element={<WishlistPage />} />
                     </Route>
 
                     <Route path="*" element={<NotFoundPage />} />

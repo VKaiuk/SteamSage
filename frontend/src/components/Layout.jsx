@@ -1,7 +1,16 @@
-import { Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import Navbar from "./Navbar";
 
 function Layout(){
+    const { pathname, search } = useLocation()
+    const navigationType = useNavigationType()
+
+    // Start new pages at the top. "POP" is back/forward, where the browser restores the position.
+    useEffect(() => {
+        if (navigationType !== "POP") window.scrollTo(0, 0)
+    }, [pathname, search, navigationType])
+
     return (
         <div className="flex min-h-screen flex-col bg-base-200">
             <Navbar />

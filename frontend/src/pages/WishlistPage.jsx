@@ -1,10 +1,11 @@
 import { Link, Navigate } from "react-router-dom";
-import EmptyState from "../components/EmptyState";
-import ErrorMessage from "../components/ErrorMessage";
-import GameCard from "../components/GameCard";
-import Loading from "../components/Loading";
-import Pagination from "../components/Pagination";
-import WishlistButton from "../components/WishlistButton";
+import EmailSetting from "../components/shared/EmailSetting";
+import EmptyState from "../components/shared/EmptyState";
+import ErrorMessage from "../components/shared/ErrorMessage";
+import GameCard from "../components/games/GameCard";
+import Loading from "../components/shared/Loading";
+import Pagination from "../components/shared/Pagination";
+import WishlistButton from "../components/games/WishlistButton";
 import { useGameListParams } from "../hooks/useGameListParams";
 import { useWishlist } from "../hooks/useWishlist";
 
@@ -47,6 +48,7 @@ function WishlistPage(){
     return (
         <>
             <h1 className="mb-4 text-2xl font-bold">Wishlist</h1>
+            <EmailSetting />
             {renderContent()}
         </>
     )

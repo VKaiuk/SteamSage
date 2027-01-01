@@ -1,6 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import Layout from "./components/Layout";
-import ProtectedRoute from "./components/ProtectedRoute";
+import Layout from "./components/layout/Layout";
+import ProtectedRoute from "./components/layout/ProtectedRoute";
 import DealsPage from "./pages/DealsPage";
 import GameDetailPage from "./pages/GameDetailPage";
 import GamesPage from "./pages/GamesPage";

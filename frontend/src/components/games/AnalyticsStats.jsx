@@ -1,7 +1,7 @@
-import ErrorMessage from "./ErrorMessage";
-import Loading from "./Loading";
-import { useGameAnalytics } from "../hooks/useGames";
-import { formatPrice } from "../utils/formatPrice";
+import ErrorMessage from "../shared/ErrorMessage";
+import Loading from "../shared/Loading";
+import { useGameAnalytics } from "../../hooks/useGames";
+import { formatPrice } from "../../utils/formatPrice";
 
 function AnalyticsStats({game}){
     const { data, error, isPending, refetch } = useGameAnalytics(game.steam_id)

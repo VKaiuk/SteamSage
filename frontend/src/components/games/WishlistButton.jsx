@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
-import { useAddToWishlist, useRemoveFromWishlist } from "../hooks/useWishlist";
+import { useAuth } from "../../hooks/useAuth";
+import { useAddToWishlist, useRemoveFromWishlist } from "../../hooks/useWishlist";
 
 function WishlistButton({steamId, isWishlisted}){
     const { user } = useAuth()

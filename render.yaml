@@ -53,6 +53,9 @@ services:
           type: keyvalue
           name: steamsage-redis
           property: connectionString
+      # The address of the website, for the links in emails
+      - key: FRONTEND_URL
+        value: https://steamsage.onrender.com
       - key: EMAIL_HOST
         sync: false
       - key: EMAIL_HOST_USER

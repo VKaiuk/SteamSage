@@ -32,3 +32,10 @@ export async function refreshToken({ refresh }) {
 export async function fetchMe(){
     return apiClient("/user-info/")
 }
+
+export async function updateMe(data){
+    return apiClient("/user-info/", {
+        method: "PATCH",
+        body: JSON.stringify(data)
+    })
+}

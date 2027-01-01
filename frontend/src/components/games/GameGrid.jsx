@@ -1,8 +1,8 @@
-import EmptyState from "./EmptyState";
-import ErrorMessage from "./ErrorMessage";
+import EmptyState from "../shared/EmptyState";
+import ErrorMessage from "../shared/ErrorMessage";
 import GameCard from "./GameCard";
-import Loading from "./Loading";
-import Pagination from "./Pagination";
+import Loading from "../shared/Loading";
+import Pagination from "../shared/Pagination";
 
 function GameGrid({query, page, onPageChange, emptyTitle = "No games found"}){
     const { data, error, isPending, isPlaceholderData, refetch } = query

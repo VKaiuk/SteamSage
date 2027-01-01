@@ -1,4 +1,4 @@
-import { formatPrice } from "../utils/formatPrice";
+import { formatPrice } from "../../utils/formatPrice";
 
 function PriceTag({game}){
     const { current_price, original_price, discount_percent, currency, is_free } = game

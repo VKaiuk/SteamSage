@@ -1,4 +1,4 @@
-import { getReviewScore } from "../utils/getReviewScore";
+import { getReviewScore } from "../../utils/getReviewScore";
 
 function ReviewScore({game}){
     const { review_count, positive_percent } = game

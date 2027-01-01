@@ -1,13 +1,13 @@
 import { Link, useParams } from "react-router-dom";
-import AnalyticsStats from "../components/AnalyticsStats";
-import EmptyState from "../components/EmptyState";
-import ErrorMessage from "../components/ErrorMessage";
-import GameImage from "../components/GameImage";
-import Loading from "../components/Loading";
-import PriceHistory from "../components/PriceHistory";
-import PriceTag from "../components/PriceTag";
-import ReviewScore from "../components/ReviewScore";
-import WishlistButton from "../components/WishlistButton";
+import AnalyticsStats from "../components/games/AnalyticsStats";
+import EmptyState from "../components/shared/EmptyState";
+import ErrorMessage from "../components/shared/ErrorMessage";
+import GameImage from "../components/games/GameImage";
+import Loading from "../components/shared/Loading";
+import PriceHistory from "../components/games/PriceHistory";
+import PriceTag from "../components/games/PriceTag";
+import ReviewScore from "../components/games/ReviewScore";
+import WishlistButton from "../components/games/WishlistButton";
 import { useGame } from "../hooks/useGames";
 
 function GameDetailPage(){

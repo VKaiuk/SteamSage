@@ -1,8 +1,8 @@
-from .serializers import LoginSerializer, RegistrationSerializer
+from .serializers import LoginSerializer, RegistrationSerializer, UserSerializer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework import status
+from rest_framework import generics, status
 
 class RegisterView(APIView):
     authentication_classes = ()
@@ -29,14 +29,9 @@ class LoginView(APIView):
             status=status.HTTP_200_OK,
         )
 
-class UserView(APIView):
+class UserView(generics.RetrieveUpdateAPIView):
     permission_classes = (IsAuthenticated,)
-    def get(self, request):
-        user = request.user
-        return Response(
-            {
-                "id": user.id,
-                "email": user.email,
-                "username": user.username
-            }
-        )
+    serializer_class = UserSerializer
+
+    def get_object(self):
+        return self.request.user

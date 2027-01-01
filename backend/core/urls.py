@@ -6,5 +6,5 @@ urlpatterns = [
     path('login/', LoginView.as_view(), name="auth-login"),
     path('register/', RegisterView.as_view(), name="auth-register"),
     path('token/refresh/', TokenRefreshView.as_view(), name="auth-refresh"),
-    path('user-info/', UserView.as_view(), name="user-info")
+    path('user-info/', UserView.as_view(), name="user-info"),
 ]

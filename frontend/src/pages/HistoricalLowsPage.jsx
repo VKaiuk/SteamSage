@@ -1,5 +1,5 @@
-import GameFilters from "../components/GameFilters";
-import GameGrid from "../components/GameGrid";
+import GameFilters from "../components/games/GameFilters";
+import GameGrid from "../components/games/GameGrid";
 import { useGameListParams } from "../hooks/useGameListParams";
 import { useHistoricalLows } from "../hooks/useGames";
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import ErrorMessage from "../components/ErrorMessage";
-import FormField from "../components/FormField";
+import ErrorMessage from "../components/shared/ErrorMessage";
+import FormField from "../components/shared/FormField";
 import { useAuth } from "../hooks/useAuth";
 
 function RegisterPage(){

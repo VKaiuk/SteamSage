@@ -42,6 +42,12 @@ class RegistrationSerializer(serializers.ModelSerializer):
               password=validated_data["password"],
             )
 
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "username", "email", "email_notifications"]
+        read_only_fields = ["id", "username", "email"]
+
 class LoginSerializer(serializers.Serializer):
      
     email = serializers.EmailField()

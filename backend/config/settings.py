@@ -205,6 +205,9 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 
+# The address of the website, for the links in emails.
+FRONTEND_URL = os.getenv("FRONTEND_URL") or "http://localhost:5173"
+
 EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT") or 587)
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")

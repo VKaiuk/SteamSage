@@ -1,8 +1,8 @@
 import { lazy, Suspense } from "react";
-import ErrorMessage from "./ErrorMessage";
-import Loading from "./Loading";
-import { usePriceHistory } from "../hooks/useGames";
-import { formatPrice } from "../utils/formatPrice";
+import ErrorMessage from "../shared/ErrorMessage";
+import Loading from "../shared/Loading";
+import { usePriceHistory } from "../../hooks/useGames";
+import { formatPrice } from "../../utils/formatPrice";
 
 // The chart library is large, so load it only when there is a chart to show.
 const PriceHistoryChart = lazy(() => import("./PriceHistoryChart"))

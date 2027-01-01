@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import GameGrid from "../components/GameGrid";
+import GameGrid from "../components/games/GameGrid";
 import { useAuth } from "../hooks/useAuth";
 import { useDeals, useHistoricalLows } from "../hooks/useGames";
 

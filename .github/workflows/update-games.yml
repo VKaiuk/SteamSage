@@ -1,4 +1,4 @@
-name: Update games
+name: Import games
 
 on:
   schedule:
@@ -26,4 +26,5 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt
       - run: python manage.py migrate
-      - run: python -u manage.py update_games
+      - run: python -u manage.py import_games
+      - run: python -u manage.py update_details

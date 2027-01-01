@@ -29,7 +29,25 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["SECRET_KEY"]
 DEBUG = os.getenv("DEBUG", "False") == "True"
 
-ALLOWED_HOSTS = []
+
+# Reads "a.com,b.com" from an environment variable as a list.
+def env_list(name, default=""):
+    return [value.strip() for value in os.getenv(name, default).split(",") if value.strip()]
+
+
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS")
+
+# Render sets this to the address of the service, such as steamsage-api.onrender.com.
+if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+
+if not DEBUG:
+    # Render handles HTTPS and tells Django about it in this header.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600
 
 
 # Application definition
@@ -56,6 +74,7 @@ AUTH_USER_MODEL = "core.User"
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     "corsheaders.middleware.CorsMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -90,7 +109,10 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 DATABASES = {
     "default": dj_database_url.parse(
-        os.getenv("DATABASE_URL") or f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
+        os.getenv("DATABASE_URL") or f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        # Reuse a connection for a minute instead of opening one for every request.
+        conn_max_age=60,
+        conn_health_checks=True,
     )
 }
 
@@ -130,11 +152,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-]
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
 
 # Redis receives task messages submitted by Django.
 CELERY_BROKER_URL = os.getenv(
@@ -169,24 +190,30 @@ CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
 CELERY_TIMEZONE = TIME_ZONE
 
+# New games and their details are imported by GitHub Actions, not by Celery.
 CELERY_BEAT_SCHEDULE = {
     "schedule-game-price-updates": {
         "task": "games.tasks.schedule_price_updates",
-        "schedule": 300.0,
+        "schedule": crontab(hour="*/6", minute=0),
     },
+    # The midnight price update takes about 2 hours, so the emails have new prices.
     "send-price-drop-digests": {
         "task": "wishlist.tasks.send_price_drop_digests",
-        "schedule": crontab(hour=1, minute=0),
-    },
-    "import-games": {
-        "task": "games.tasks.import_game",
-        "schedule": crontab(hour=0, minute=0),
+        "schedule": crontab(hour=2, minute=0),
     },
 }
 
-# Prints emails in the worker's terminal instead of sending them.
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = "SteamSage <noreply@example.com>"
+EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT") or 587)
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 20
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL") or "SteamSage <noreply@example.com>"
+
+# Without an email provider, print emails in the worker's terminal.
+if not EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 
 REST_FRAMEWORK = {

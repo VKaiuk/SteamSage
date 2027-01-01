@@ -1,4 +1,7 @@
+import json
 import os
+from html import unescape
+
 import requests
 from dotenv import load_dotenv
 
@@ -7,6 +10,8 @@ load_dotenv()
 BASE_URL = "https://store.steampowered.com/api"
 
 APP_LIST_URL = "https://api.steampowered.com/IStoreService/GetAppList/v1/"
+ITEMS_URL = "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/"
+IMAGES_URL = "https://shared.akamai.steamstatic.com/store_item_assets/"
 STEAM_API_KEY = os.getenv("STEAM_API_KEY")
 STEAM_COUNTRY = os.getenv("STEAM_COUNTRY", "ca")
 STEAM_LANGUAGE = os.getenv("STEAM_LANGUAGE", "en")
@@ -176,3 +181,33 @@ def get_prices(steam_ids):
         }
 
     return prices
+
+
+def get_details(steam_ids):
+    query = {
+        "ids": [{"appid": steam_id} for steam_id in steam_ids],
+        "context": {"language": "english", "country_code": STEAM_COUNTRY},
+        "data_request": {"include_assets": True, "include_basic_info": True},
+    }
+
+    data = steam_request(ITEMS_URL, params={"input_json": json.dumps(query)})
+    games = data["response"].get("store_items", [])
+
+    details = {}
+
+    for game in games:
+        assets = game.get("assets", {})
+        info = game.get("basic_info", {})
+
+        if "header" not in assets:
+            continue
+
+        image_path = assets["asset_url_format"].replace("${FILENAME}", assets["header"])
+
+        details[game["appid"]] = {
+            "header_image": IMAGES_URL + image_path,
+            "description": unescape(info.get("short_description", "")),
+            "is_free": game.get("is_free", False),
+        }
+
+    return details

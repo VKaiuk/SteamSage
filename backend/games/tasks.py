@@ -12,9 +12,10 @@ from .services.steam_api import SteamTemporaryError, get_steam_game_list, get_pr
 
 logger = logging.getLogger(__name__)
 
-PRICE_CHECK_INTERVAL = timedelta(hours=6)
-BATCH_SIZE = 100 
-BATCHES_PER_RUN = 40  
+# Prices are updated every 6 hours (see CELERY_BEAT_SCHEDULE), and one update takes about 2.
+# This must be under 4 hours, or games checked late in one update would miss the next one.
+PRICE_CHECK_INTERVAL = timedelta(hours=3)
+BATCH_SIZE = 100
 
 
 def game_due_for_update():
@@ -49,7 +50,8 @@ def import_game():
 
     logger.info("Imported %s games from Steam", total)
 
-@shared_task(rate_limit="10/m", expires=300)
+# A batch still waiting after 5 hours is dropped, because the next update is about to start.
+@shared_task(rate_limit="20/m", expires=5 * 60 * 60)
 def refresh_game_price(steam_ids):
     prices = get_prices(steam_ids)
     save_prices(steam_ids, prices)
@@ -65,7 +67,7 @@ def schedule_price_updates():
     ).values_list(
         "steam_id",
         flat=True
-    )[:BATCH_SIZE * BATCHES_PER_RUN]
+    )
 
     steam_ids = list(games)
 

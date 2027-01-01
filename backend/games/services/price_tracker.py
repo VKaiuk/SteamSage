@@ -17,7 +17,13 @@ def save_catalogue(apps):
 
 @transaction.atomic
 def save_prices(steam_ids, prices):
-    games = list(Game.objects.filter(steam_id__in=steam_ids))
+    # Load only the price fields, and lock the games so GitHub Actions can't change them meanwhile.
+    games = list(
+        Game.objects.select_for_update()
+        .filter(steam_id__in=steam_ids)
+        .only("steam_id", "is_free", "current_price", "lowest_price")
+        .order_by("id")
+    )
     history = []
 
     for game in games:
@@ -54,4 +60,33 @@ def save_prices(steam_ids, prices):
         "lowest_price",
         "discount_percent",
         "last_checked_at",
+    ])
+
+
+@transaction.atomic
+def save_details(details):
+    # Lock the games so Celery can't change their prices meanwhile.
+    games = list(
+        Game.objects.select_for_update()
+        .filter(steam_id__in=details)
+        .only("steam_id", "current_price", "original_price")
+        .order_by("id")
+    )
+
+    for game in games:
+        data = details[game.steam_id]
+        game.header_image = data["header_image"]
+        game.description = data["description"]
+        game.is_free = data["is_free"] and not game.current_price
+
+        if game.is_free:
+            game.current_price = 0
+            game.original_price = 0
+
+    Game.objects.bulk_update(games, [
+        "header_image",
+        "description",
+        "is_free",
+        "current_price",
+        "original_price",
     ])

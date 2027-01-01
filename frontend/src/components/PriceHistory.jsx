@@ -58,7 +58,7 @@ function PriceHistory({game}){
     }
 
     return (
-        <section className="card bg-base-100 shadow-sm">
+        <section className="card border border-base-300 bg-base-100">
             <div className="card-body">
                 <h2 className="card-title">Price history</h2>
                 {renderContent()}

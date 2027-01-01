@@ -3,7 +3,12 @@ name: Import games
 on:
   schedule:
     - cron: "0 9 * * *"   # every day at 9:00 UTC
+    - cron: "0 3 * * 0"   # Sundays at 3:00 UTC: update the details of every game
   workflow_dispatch:       # adds a "Run workflow" button
+    inputs:
+      all:
+        description: "Update the details of every game"
+        type: boolean
 
 concurrency: update-games  # never two at once
 
@@ -27,4 +32,5 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python manage.py migrate
       - run: python -u manage.py import_games
-      - run: python -u manage.py update_details
+      # Daily: only games without an image. Sundays, or with the box ticked: every game.
+      - run: python -u manage.py update_details ${{ (github.event.schedule == '0 3 * * 0' || inputs.all) && '--all' || '' }}

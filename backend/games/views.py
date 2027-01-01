@@ -34,10 +34,11 @@ class GameListView(generics.ListAPIView):
         "title",
         "current_price",
         "discount_percent",
-        "lowest_price"
+        "lowest_price",
+        "review_count"
     ]
 
-    ordering = ["title", "id"]
+    ordering = ["-review_count", "id"]
 
     def get_queryset(self):
         return Game.objects.filter(
@@ -84,8 +85,6 @@ class CachedGameListView(GameListView):
         return Response(data)
 
 class GameDealsView(CachedGameListView):
-    ordering = ['-discount_percent', "id"]
-
     def get_queryset(self):
         return super().get_queryset().filter(
             discount_percent__gt=0,
@@ -93,10 +92,7 @@ class GameDealsView(CachedGameListView):
         )
 
 class HistoricalLowsView(CachedGameListView):
-    ordering = ["-discount_percent", "id"]
-
     def get_queryset(self):
-        # Compare database fields directly.
         return super().get_queryset().filter(
             current_price=F("lowest_price"),
             discount_percent__gt=0,

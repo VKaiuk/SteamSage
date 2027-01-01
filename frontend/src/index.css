@@ -1,4 +1,47 @@
 @import "tailwindcss";
+@import "@fontsource-variable/montserrat";
+
 @plugin "daisyui" {
-  themes: light --default, dark --prefersdark;
+  themes: false;
+}
+
+/* The colors of the whole site. Change them here. */
+@plugin "daisyui/theme" {
+  name: "steamsage";
+  default: true;
+  color-scheme: dark;
+
+  --color-base-100: #1f2937; /* cards */
+  --color-base-200: #111827; /* page background */
+  --color-base-300: #374151; /* borders */
+  --color-base-content: #f3f4f6; /* text */
+
+  --color-primary: #5eead4; /* buttons, links, discounts */
+  --color-primary-content: #111827;
+  --color-success: #5eead4;
+  --color-success-content: #111827;
+  --color-warning: #fcd34d;
+  --color-warning-content: #111827;
+  --color-error: #fca5a5;
+  --color-error-content: #111827;
+
+  --radius-box: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-selector: 0.25rem;
+  --border: 1px;
+}
+
+@theme {
+  --font-sans: "Montserrat Variable", sans-serif;
+}
+
+/* The default borders of form fields are hard to see on a dark background. */
+.input,
+.select {
+  --input-color: #9ca3af;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }

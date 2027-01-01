@@ -1,4 +1,7 @@
+const DEFAULT_ORDERING = "-review_count"
+
 const SORT_OPTIONS = [
+    {value: "-review_count", label: "Most popular"},
     {value: "title", label: "Title"},
     {value: "-discount_percent", label: "Biggest discount"},
     {value: "current_price", label: "Lowest price"},
@@ -10,7 +13,7 @@ const DISCOUNTS = [25, 50, 75, 90]
 const NO_FILTERS = {ordering: "", min_price: "", max_price: "", min_discount: ""}
 
 // filters and onChange come from useGameListParams.
-function GameFilters({filters, onChange, defaultOrdering = "title"}){
+function GameFilters({filters, onChange}){
     const hasFilters = Object.keys(NO_FILTERS).some((key) => filters[key])
 
     function handleSubmit(event){
@@ -25,7 +28,7 @@ function GameFilters({filters, onChange, defaultOrdering = "title"}){
                 Sort by
                 <select
                     className="select select-sm w-44"
-                    value={filters.ordering || defaultOrdering}
+                    value={filters.ordering || DEFAULT_ORDERING}
                     onChange={(event) => onChange({ordering: event.target.value})}
                 >
                     {SORT_OPTIONS.map(({value, label}) => <option key={value} value={value}>{label}</option>)}
@@ -70,7 +73,7 @@ function GameFilters({filters, onChange, defaultOrdering = "title"}){
                 />
             </label>
 
-            <button type="submit" className="btn btn-sm">Apply price</button>
+            <button type="submit" className="btn btn-outline btn-sm">Apply price</button>
             {hasFilters && (
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange(NO_FILTERS)}>
                     Clear filters

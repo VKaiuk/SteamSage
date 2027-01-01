@@ -10,7 +10,7 @@ function DealsPage(){
     return (
         <>
             <h1 className="mb-4 text-2xl font-bold">Deals</h1>
-            <GameFilters filters={filters} onChange={setFilters} defaultOrdering="-discount_percent" />
+            <GameFilters filters={filters} onChange={setFilters} />
             <GameGrid query={query} page={page} onPageChange={setPage} emptyTitle="No deals found" />
         </>
     )

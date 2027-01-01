@@ -16,6 +16,8 @@ class GameSerializer(serializers.ModelSerializer):
             "lowest_price",
             "discount_percent",
             "currency",
+            "review_count",
+            "positive_percent",
         ]
 
 class GameDetailsSerializer(serializers.ModelSerializer):
@@ -33,6 +35,8 @@ class GameDetailsSerializer(serializers.ModelSerializer):
             "lowest_price",
             "discount_percent",
             "currency",
+            "review_count",
+            "positive_percent",
             "is_tracked",
             "last_checked_at",
             "created_at",

@@ -25,9 +25,9 @@ function AnalyticsStats({game}){
     return (
         <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {stats.map(({label, value, note}) => (
-                <div key={label} className="rounded-box bg-base-100 p-4 shadow-sm">
+                <div key={label} className="border border-base-300 bg-base-100 p-4">
                     <dt className="text-sm opacity-70">{label}</dt>
-                    <dd className="text-xl font-semibold">{value}</dd>
+                    <dd className="text-xl font-bold">{value}</dd>
                     {note && <dd className="text-xs opacity-70">{note}</dd>}
                 </div>
             ))}

@@ -6,6 +6,7 @@ import GameImage from "../components/GameImage";
 import Loading from "../components/Loading";
 import PriceHistory from "../components/PriceHistory";
 import PriceTag from "../components/PriceTag";
+import ReviewScore from "../components/ReviewScore";
 import WishlistButton from "../components/WishlistButton";
 import { useGame } from "../hooks/useGames";
 
@@ -27,11 +28,14 @@ function GameDetailPage(){
     
     return (
         <div className="flex flex-col gap-4">
-            <article className="card overflow-hidden bg-base-100 shadow-sm md:flex-row">
+            <article className="card overflow-hidden border border-base-300 bg-base-100 md:flex-row">
                 <div className="md:w-1/2"><GameImage game={game} /></div>
 
                 <div className="flex flex-1 flex-col items-start gap-4 p-6">
-                    <h1 className="text-2xl font-bold">{game.title}</h1>
+                    <div className="flex flex-col gap-1">
+                        <h1 className="text-2xl font-bold">{game.title}</h1>
+                        <ReviewScore game={game} />
+                    </div>
                     {game.description && <p>{game.description}</p>}
 
                     <PriceTag game={game} />
@@ -42,7 +46,7 @@ function GameDetailPage(){
                             href={`https://store.steampowered.com/app/${game.steam_id}/`}
                             target="_blank"
                             rel="noreferrer"
-                            className="btn"
+                            className="btn btn-outline"
                         >
                             View on Steam
                         </a>

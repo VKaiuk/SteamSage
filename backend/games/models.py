@@ -33,6 +33,9 @@ class Game(models.Model):
 
     currency = models.CharField(max_length=3, default="CAD")
 
+    review_count = models.PositiveIntegerField(default=0)
+    positive_percent = models.PositiveSmallIntegerField(default=0)
+
     is_tracked = models.BooleanField(default=True)
 
     last_checked_at = models.DateTimeField(null= True, blank=True)
@@ -45,6 +48,7 @@ class Game(models.Model):
 
         indexes = [
             models.Index(fields=["title", "id"]),
+            models.Index(fields=["-review_count", "id"]),
             models.Index(fields=["-discount_percent"]),
             models.Index(fields=['current_price']),
             models.Index(fields=["is_tracked", "last_checked_at"]),

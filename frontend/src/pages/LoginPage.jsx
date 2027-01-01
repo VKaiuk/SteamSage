@@ -24,7 +24,7 @@ function LoginPage(){
 
     return (
         <div className="flex flex-1 items-center justify-center">
-            <div className="card w-full max-w-sm bg-base-100 shadow-md">
+            <div className="card w-full max-w-sm border border-base-300 bg-base-100">
                 <form className="card-body gap-4" onSubmit={handleSubmit}>
                     <h1 className="card-title text-2xl">Log in</h1>
 

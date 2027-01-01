@@ -89,7 +89,12 @@ def get_details(steam_ids):
     query = {
         "ids": [{"appid": steam_id} for steam_id in steam_ids],
         "context": {"language": "english", "country_code": STEAM_COUNTRY},
-        "data_request": {"include_assets": True, "include_basic_info": True},
+        "data_request": {
+            "include_assets": True,
+            "include_basic_info": True,
+            # Without this, every game is saved with 0 reviews.
+            "include_reviews": True,
+        },
     }
 
     data = steam_request(ITEMS_URL, params={"input_json": json.dumps(query)})
@@ -106,10 +111,14 @@ def get_details(steam_ids):
 
         image_path = assets["asset_url_format"].replace("${FILENAME}", assets["header"])
 
+        reviews = game.get("reviews", {}).get("summary_filtered", {})
+
         details[game["appid"]] = {
             "header_image": IMAGES_URL + image_path,
             "description": unescape(info.get("short_description", "")),
             "is_free": game.get("is_free", False),
+            "review_count": reviews.get("review_count", 0),
+            "positive_percent": reviews.get("percent_positive", 0),
         }
 
     return details

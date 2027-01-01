@@ -7,7 +7,7 @@ function Pagination({page, count, pageSize = 20, onPageChange}){
         <nav aria-label="Pagination" className="flex items-center justify-center gap-4 py-6">
             <button
                 type="button"
-                className="btn btn-sm"
+                className="btn btn-outline btn-sm"
                 disabled={page <= 1}
                 onClick={() => onPageChange(page - 1)}
             >
@@ -16,7 +16,7 @@ function Pagination({page, count, pageSize = 20, onPageChange}){
             <span className="text-sm">Page {page} of {totalPages}</span>
             <button
                 type="button"
-                className="btn btn-sm"
+                className="btn btn-outline btn-sm"
                 disabled={page >= totalPages}
                 onClick={() => onPageChange(page + 1)}
             >

@@ -20,25 +20,26 @@ function GameSection({title, to, query}){
 function HomePage(){
     const { user } = useAuth()
     const deals = useDeals({page_size: SECTION_SIZE})
-    const historicalLows = useHistoricalLows({page_size: SECTION_SIZE, ordering: "current_price"})
+    // A bigger discount, so this section differs from the popular deals above.
+    const historicalLows = useHistoricalLows({page_size: SECTION_SIZE, min_discount: 75})
 
     return (
         <>
-            <section className="flex flex-col items-start gap-4 rounded-box bg-base-100 p-8 shadow-sm">
+            <section className="flex flex-col items-start gap-4 border border-base-300 bg-base-100 p-8">
                 <h1 className="text-3xl font-bold">Find the right time to buy Steam games</h1>
                 <p className="opacity-70">Compare deals, check price history and keep a wishlist of the games you want.</p>
                 <div className="flex flex-wrap gap-2">
                     <Link to="/deals" className="btn btn-primary">Browse deals</Link>
                     {user
-                        ? <Link to="/wishlist" className="btn">My wishlist</Link>
-                        : <Link to="/register" className="btn">Create account</Link>}
+                        ? <Link to="/wishlist" className="btn btn-outline">My wishlist</Link>
+                        : <Link to="/register" className="btn btn-outline">Create account</Link>}
                 </div>
             </section>
 
-            <GameSection title="Biggest discounts" to="/deals" query={deals} />
+            <GameSection title="Popular deals" to="/deals" query={deals} />
             <GameSection
-                title="Cheapest historical lows"
-                to="/historical-lows?ordering=current_price"
+                title="Historical lows: 75% off or more"
+                to="/historical-lows?min_discount=75"
                 query={historicalLows}
             />
         </>

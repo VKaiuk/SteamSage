@@ -22,6 +22,10 @@ export async function fetchGame(steamId){
     return apiClient(`/games/${steamId}/`)
 }
 
+export async function fetchSteamDetails(steamId){
+    return apiClient(`/games/${steamId}/steam-details/`)
+}
+
 export async function fetchPriceHistory(steamId, params){
     return apiClient(`/games/${steamId}/history/${buildQuery(params)}`)
 }

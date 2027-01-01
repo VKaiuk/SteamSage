@@ -5,9 +5,11 @@ import {
     fetchHistoricalLows,
     searchSteamGames,
     fetchGame,
+    fetchSteamDetails,
     fetchPriceHistory,
     fetchGameAnalytics
 } from "../api/games";
+
 import { useAuth } from "./useAuth";
 import { getData } from "../api/getData";
 
@@ -49,10 +51,19 @@ export function useGame(steamId){
     const { user } = useAuth()
 
     return useQuery({
-        // The user is part of the key because the response has is_wishlisted.
         queryKey: ["games", "detail", steamId, user?.id],
         queryFn: async () => getData(await fetchGame(steamId), "Failed to load game."),
         enabled: !!steamId
+    })
+}
+
+export function useSteamDetails(steamId){
+    return useQuery({
+        queryKey: ["games", "steam-details", steamId],
+        queryFn: async () => getData(await fetchSteamDetails(steamId), "Failed to load game details."),
+        enabled: !!steamId,
+        staleTime: 60 * 60 * 1000,
+        retry: false
     })
 }
 

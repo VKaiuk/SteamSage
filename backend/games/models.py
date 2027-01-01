@@ -44,6 +44,7 @@ class Game(models.Model):
         ordering = ["title"]
 
         indexes = [
+            models.Index(fields=["title", "id"]),
             models.Index(fields=["-discount_percent"]),
             models.Index(fields=['current_price']),
             models.Index(fields=["is_tracked", "last_checked_at"]),

@@ -9,14 +9,15 @@ from django_filters.rest_framework import DjangoFilterBackend
 from django.db.models import F
 from django.shortcuts import get_object_or_404
 import requests
+from redis.exceptions import RedisError
 from rest_framework.views import APIView
 
 
 from .services.steam_api import search_games
 from .services.steam_api import SteamTemporaryError, SteamAPIError, SteamRateLimitError
 from .services.analytics import get_game_analytics
+from .services.game_details import get_cached_game_details
 from .serializers import GameDetailsSerializer, GameSerializer, GameSearchSerializer, PriceHistorySerializer
-# Create your views here.
 
 class GameListView(generics.ListAPIView):
     permission_classes = (AllowAny,)
@@ -62,6 +63,22 @@ class GameDetailView(APIView):
         )
 
         return Response(data)
+
+class GameSteamDetailsView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, steam_id):
+        get_object_or_404(Game, steam_id=steam_id, is_tracked=True)
+
+        try:
+            details = get_cached_game_details(steam_id)
+        except (SteamTemporaryError, requests.RequestException, RedisError):
+            return Response(
+                {"detail": "Game details are temporarily unavailable."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE
+            )
+
+        return Response(details)
 
 class GameDealsView(GameListView):
     ordering = ['-discount_percent', "id"]

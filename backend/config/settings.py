@@ -142,6 +142,15 @@ CELERY_BROKER_URL = os.getenv(
     "redis://127.0.0.1:6379/0"
 )
 
+# The cache shares Redis with Celery. The prefix keeps their keys apart.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": CELERY_BROKER_URL,
+        "KEY_PREFIX": "steamsage",
+    }
+}
+
 CELERY_TASK_SERIALIZER = "json"
 
 CELERY_ACCEPT_CONTENT = ["json"]

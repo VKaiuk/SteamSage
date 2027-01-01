@@ -1,18 +1,5 @@
 import apiClient from "./client";
-
-// Turns { page: 2, search: "" } into "?page=2", skipping empty values.
-function buildQuery(params = {}){
-    const query = new URLSearchParams()
-
-    Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== "") {
-            query.set(key, value)
-        }
-    })
-
-    const queryString = query.toString()
-    return queryString ? `?${queryString}` : ""
-}
+import { buildQuery } from "./buildQuery";
 
 // Params: page, page_size, search, ordering, min_price, max_price, min_discount, is_free
 export async function fetchGames(params){

@@ -9,16 +9,7 @@ import {
     fetchGameAnalytics
 } from "../api/games";
 import { useAuth } from "./useAuth";
-
-// fetch doesn't throw on 4xx/5xx, so throw here to let useQuery set its error.
-async function getData(res, message){
-    if (!res.ok) {
-        const err = await res.json()
-        throw new Error(err.detail ?? message)
-    }
-
-    return res.json()
-}
+import { getData } from "../api/getData";
 
 export function useGames(params = {}){
     return useQuery({

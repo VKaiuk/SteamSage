@@ -3,9 +3,7 @@ import {
     fetchGames,
     fetchDeals,
     fetchHistoricalLows,
-    searchSteamGames,
     fetchGame,
-    fetchSteamDetails,
     fetchPriceHistory,
     fetchGameAnalytics
 } from "../api/games";
@@ -37,16 +35,6 @@ export function useHistoricalLows(params = {}){
     })
 }
 
-export function useSteamSearch(query = ""){
-    const trimmedQuery = query.trim()
-
-    return useQuery({
-        queryKey: ["games", "search", trimmedQuery],
-        queryFn: async () => getData(await searchSteamGames(trimmedQuery), "Failed to search games."),
-        enabled: !!trimmedQuery
-    })
-}
-
 export function useGame(steamId){
     const { user } = useAuth()
 
@@ -54,16 +42,6 @@ export function useGame(steamId){
         queryKey: ["games", "detail", steamId, user?.id],
         queryFn: async () => getData(await fetchGame(steamId), "Failed to load game."),
         enabled: !!steamId
-    })
-}
-
-export function useSteamDetails(steamId){
-    return useQuery({
-        queryKey: ["games", "steam-details", steamId],
-        queryFn: async () => getData(await fetchSteamDetails(steamId), "Failed to load game details."),
-        enabled: !!steamId,
-        staleTime: 60 * 60 * 1000,
-        retry: false
     })
 }
 

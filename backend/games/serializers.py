@@ -48,9 +48,3 @@ class PriceHistorySerializer(serializers.ModelSerializer):
             "discount_percent",
             "recorded_at"
         ]
-
-class GameSearchSerializer(serializers.Serializer):
-    query = serializers.CharField(
-        min_length=1,
-        max_length=100
-    )

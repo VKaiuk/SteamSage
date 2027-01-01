@@ -1,23 +1,21 @@
-from django.shortcuts import render
 from rest_framework.response import Response
-from rest_framework import status, filters, generics
+from rest_framework import filters, generics
 from .models import Game, PriceHistory
 from rest_framework.permissions import AllowAny
 from .filters import GameFilters
 from .pagination import GamePagination, PriceHistoryPagination
 from django_filters.rest_framework import DjangoFilterBackend
+from django.core.cache import cache
 from django.db.models import F
 from django.shortcuts import get_object_or_404
-import requests
 from redis.exceptions import RedisError
 from rest_framework.views import APIView
 
 
-from .services.steam_api import search_games
-from .services.steam_api import SteamTemporaryError, SteamAPIError, SteamRateLimitError
 from .services.analytics import get_game_analytics
-from .services.game_details import get_cached_game_details
-from .serializers import GameDetailsSerializer, GameSerializer, GameSearchSerializer, PriceHistorySerializer
+from .serializers import GameDetailsSerializer, GameSerializer, PriceHistorySerializer
+
+CACHE_TIMEOUT = 60 * 30
 
 class GameListView(generics.ListAPIView):
     permission_classes = (AllowAny,)
@@ -64,23 +62,28 @@ class GameDetailView(APIView):
 
         return Response(data)
 
-class GameSteamDetailsView(APIView):
-    permission_classes = [AllowAny]
+class CachedGameListView(GameListView):
+    authentication_classes = ()
 
-    def get(self, request, steam_id):
-        get_object_or_404(Game, steam_id=steam_id, is_tracked=True)
+    def list(self, request, *args, **kwargs):
+        key = request.build_absolute_uri()
 
         try:
-            details = get_cached_game_details(steam_id)
-        except (SteamTemporaryError, requests.RequestException, RedisError):
-            return Response(
-                {"detail": "Game details are temporarily unavailable."},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE
-            )
+            data = cache.get(key)
+        except RedisError:
+            return super().list(request, *args, **kwargs)
 
-        return Response(details)
+        if data is None:
+            data = super().list(request, *args, **kwargs).data
 
-class GameDealsView(GameListView):
+            try:
+                cache.set(key, data, CACHE_TIMEOUT)
+            except RedisError:
+                pass
+
+        return Response(data)
+
+class GameDealsView(CachedGameListView):
     ordering = ['-discount_percent', "id"]
 
     def get_queryset(self):
@@ -89,7 +92,7 @@ class GameDealsView(GameListView):
             current_price__isnull=False
         )
 
-class HistoricalLowsView(GameListView):
+class HistoricalLowsView(CachedGameListView):
     ordering = ["-discount_percent", "id"]
 
     def get_queryset(self):
@@ -118,38 +121,6 @@ class PriceHistoryView(generics.ListAPIView):
             "-recorded_at",
             "-id"
         )
-
-class GameSearchView(APIView):
-    permission_classes = [AllowAny]
-
-    def get(self, request):
-        serializer = GameSearchSerializer(
-            data=request.query_params
-        )
-
-        serializer.is_valid(raise_exception=True)
-        query = serializer.validated_data["query"]
-
-        try:
-            games = search_games(query)
-        except SteamRateLimitError:
-            return Response(
-                {"detail": "Steam rate limit reached."},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE
-            )
-        except SteamTemporaryError:
-            return Response(
-                {"detail": "Steam is temporarily unavailable."},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE
-            )
-        except (SteamAPIError, requests.RequestException):
-            return Response(
-                {"detail": "Unable to retrieve Steam games."},
-                status=status.HTTP_502_BAD_GATEWAY
-            )
-
-        return Response(games)
-
 
 class GameAnalyticsView(APIView):
     permission_classes = [AllowAny]

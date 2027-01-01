@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect } from "react";
-import { getAccessToken, setAccessToken, getStoredUser, setStoredUser, setRefreshToken, getRefreshToken, clearStoredTokens } from "../api/tokenStorage";
+import { setAccessToken, getStoredUser, setStoredUser, setRefreshToken, getRefreshToken, clearStoredTokens } from "../api/tokenStorage";
 import { useMutation } from "@tanstack/react-query"
 import { loginUser, registerUser, refreshToken, fetchMe } from "../api/auth";
 import { setAuthCallback } from "../api/client";
@@ -8,12 +8,10 @@ export const AuthContext = createContext(null)
 
 export function AuthProvider({children}){
 
-    const [accessToken, setAccessTokenState] = useState(() => getAccessToken())
     const [user, setUserState] = useState(() => getStoredUser())
 
     function clearAuthStorage() {
         setUserState(null)
-        setAccessTokenState(null)
         clearStoredTokens()
     }
 
@@ -27,7 +25,6 @@ export function AuthProvider({children}){
             const tokens = await res.json()
 
             setAccessToken(tokens.access)
-            setAccessTokenState(tokens.access)
 
             return tokens.access
         }
@@ -61,7 +58,6 @@ export function AuthProvider({children}){
             return {tokens, user}
         },
         onSuccess: ({tokens, user}) => {
-            setAccessTokenState(tokens.access)
             setUserState(user)
             
             setAccessToken(tokens.access)
@@ -89,7 +85,6 @@ export function AuthProvider({children}){
 
     const values = {
         user,
-        accessToken,
         login: loginMutation.mutate,
         isLoggingIn: loginMutation.isPending,
         loginError: loginMutation.error,

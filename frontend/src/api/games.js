@@ -14,16 +14,8 @@ export async function fetchHistoricalLows(params){
     return apiClient(`/games/historical-lows/${buildQuery(params)}`)
 }
 
-export async function searchSteamGames(query){
-    return apiClient(`/games/search/${buildQuery({query})}`)
-}
-
 export async function fetchGame(steamId){
     return apiClient(`/games/${steamId}/`)
-}
-
-export async function fetchSteamDetails(steamId){
-    return apiClient(`/games/${steamId}/steam-details/`)
 }
 
 export async function fetchPriceHistory(steamId, params){

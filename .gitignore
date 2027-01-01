@@ -8,3 +8,4 @@ celerybeat-schedule*
 db.sqlite3-journal
 
 staticfiles/
+.DS_Store

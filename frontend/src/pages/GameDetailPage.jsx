@@ -7,12 +7,11 @@ import Loading from "../components/Loading";
 import PriceHistory from "../components/PriceHistory";
 import PriceTag from "../components/PriceTag";
 import WishlistButton from "../components/WishlistButton";
-import { useGame, useSteamDetails } from "../hooks/useGames";
+import { useGame } from "../hooks/useGames";
 
 function GameDetailPage(){
     const { steamId } = useParams()
     const { data: game, error, isPending, refetch } = useGame(steamId)
-    const { data: steamDetails } = useSteamDetails(game?.steam_id)
 
     if (isPending) return <Loading label="Loading game..." />
 
@@ -26,20 +25,16 @@ function GameDetailPage(){
 
     if (error) return <ErrorMessage error={error} onRetry={refetch} />
     
-    const description = steamDetails?.description || game.description
-    const headerImage = steamDetails?.header_image || game.header_image
-    const isFree = steamDetails?.is_free || game.is_free
-
     return (
         <div className="flex flex-col gap-4">
             <article className="card overflow-hidden bg-base-100 shadow-sm md:flex-row">
-                <div className="md:w-1/2"><GameImage game={{...game, header_image: headerImage}} /></div>
+                <div className="md:w-1/2"><GameImage game={game} /></div>
 
                 <div className="flex flex-1 flex-col items-start gap-4 p-6">
                     <h1 className="text-2xl font-bold">{game.title}</h1>
-                    {description && <p>{description}</p>}
+                    {game.description && <p>{game.description}</p>}
 
-                    <PriceTag game={{...game, is_free: isFree}} />
+                    <PriceTag game={game} />
 
                     <div className="flex flex-wrap items-start gap-2">
                         <WishlistButton key={game.steam_id} steamId={game.steam_id} isWishlisted={game.is_wishlisted} />

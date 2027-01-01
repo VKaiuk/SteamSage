@@ -12,8 +12,6 @@ from .services.steam_api import SteamTemporaryError, get_steam_game_list, get_pr
 
 logger = logging.getLogger(__name__)
 
-# Prices are updated every 6 hours (see CELERY_BEAT_SCHEDULE), and one update takes about 2.
-# This must be under 4 hours, or games checked late in one update would miss the next one.
 PRICE_CHECK_INTERVAL = timedelta(hours=3)
 BATCH_SIZE = 100
 

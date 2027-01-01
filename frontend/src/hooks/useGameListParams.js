@@ -51,5 +51,3 @@ export function useGameListParams(){
         setPage: (newPage) => updateUrl({page: newPage > 1 ? String(newPage) : null})
     }
 }
-
-export default useGameListParams

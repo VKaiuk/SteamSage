@@ -1,5 +1,4 @@
-import apiClient from "./client";
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
+import apiClient, { BASE_URL } from "./client";
 
 export async function loginUser({email, password}){
     return apiClient('/login/', {

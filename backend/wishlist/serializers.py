@@ -5,6 +5,7 @@ from games.models import Game
 
 from .models import WishlistItem
 
+
 class WishlistItemSerializer(serializers.ModelSerializer):
     steam_id = serializers.SlugRelatedField(
         source="game",

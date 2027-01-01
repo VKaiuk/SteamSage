@@ -15,14 +15,18 @@ IMAGES_URL = "https://shared.akamai.steamstatic.com/store_item_assets/"
 STEAM_API_KEY = os.getenv("STEAM_API_KEY")
 STEAM_COUNTRY = os.getenv("STEAM_COUNTRY", "ca")
 
+
 class SteamAPIError(Exception):
     pass
+
 
 class SteamTemporaryError(SteamAPIError):
     pass
 
+
 class SteamRateLimitError(SteamTemporaryError):
     pass
+
 
 def steam_request(endpoint, params=None):
     try:
@@ -38,6 +42,7 @@ def steam_request(endpoint, params=None):
 
     response.raise_for_status()
     return response.json()
+
 
 def get_steam_game_list(last_appid=0):
     response = steam_request(

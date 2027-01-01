@@ -3,7 +3,7 @@ from rest_framework import filters, generics
 from .models import Game, PriceHistory
 from rest_framework.permissions import AllowAny
 from .filters import GameFilters
-from .pagination import GamePagination, PriceHistoryPagination
+from .pagination import GamePagination
 from django_filters.rest_framework import DjangoFilterBackend
 from django.core.cache import cache
 from django.db.models import F
@@ -16,6 +16,7 @@ from .services.analytics import get_game_analytics
 from .serializers import GameDetailsSerializer, GameSerializer, PriceHistorySerializer
 
 CACHE_TIMEOUT = 60 * 30
+
 
 class GameListView(generics.ListAPIView):
     permission_classes = (AllowAny,)
@@ -45,6 +46,7 @@ class GameListView(generics.ListAPIView):
             is_tracked=True
         ).defer("description")
 
+
 class GameDetailView(APIView):
     permission_classes = [AllowAny]
 
@@ -62,6 +64,7 @@ class GameDetailView(APIView):
         )
 
         return Response(data)
+
 
 class CachedGameListView(GameListView):
     authentication_classes = ()
@@ -84,12 +87,14 @@ class CachedGameListView(GameListView):
 
         return Response(data)
 
+
 class GameDealsView(CachedGameListView):
     def get_queryset(self):
         return super().get_queryset().filter(
             discount_percent__gt=0,
             current_price__isnull=False
         )
+
 
 class HistoricalLowsView(CachedGameListView):
     def get_queryset(self):
@@ -100,13 +105,14 @@ class HistoricalLowsView(CachedGameListView):
             is_free=False
         )
 
+
 class PriceHistoryView(generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = PriceHistorySerializer
-    pagination_class = PriceHistoryPagination
+    pagination_class = GamePagination
 
     def get_queryset(self):
-        steam_id = self.kwargs['steam_id']
+        steam_id = self.kwargs["steam_id"]
         game = get_object_or_404(
             Game,
             steam_id=steam_id,
@@ -117,6 +123,7 @@ class PriceHistoryView(generics.ListAPIView):
             "-recorded_at",
             "-id"
         )
+
 
 class GameAnalyticsView(APIView):
     permission_classes = [AllowAny]

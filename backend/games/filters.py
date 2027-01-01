@@ -1,6 +1,7 @@
 from .models import Game
 from django_filters import rest_framework as filters
 
+
 class GameFilters(filters.FilterSet):
     min_price = filters.NumberFilter(
         field_name="current_price",

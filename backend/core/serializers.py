@@ -6,6 +6,7 @@ from django.contrib.auth.password_validation import validate_password
 from .models import User
 import re
 
+
 class RegistrationSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
 
@@ -18,11 +19,8 @@ class RegistrationSerializer(serializers.ModelSerializer):
         if User.objects.filter(email=value).exists():
             raise serializers.ValidationError("A user with this email already exists")
         return value
-    
-    def validate_password(self, value):
-        if len(value) < 8:
-            raise serializers.ValidationError("Password must be at least 8 characters long.")
 
+    def validate_password(self, value):
         if not re.search(r"[A-Z]", value):
             raise serializers.ValidationError("Password must have at least one UpperCase.")
 
@@ -34,13 +32,14 @@ class RegistrationSerializer(serializers.ModelSerializer):
 
         validate_password(value)
         return value
-    
+
     def create(self, validated_data):
-         return User.objects.create_user(
-              username=validated_data["username"],
-              email=validated_data["email"],
-              password=validated_data["password"],
-            )
+        return User.objects.create_user(
+            username=validated_data["username"],
+            email=validated_data["email"],
+            password=validated_data["password"],
+        )
+
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -48,8 +47,8 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ["id", "username", "email", "email_notifications"]
         read_only_fields = ["id", "username", "email"]
 
+
 class LoginSerializer(serializers.Serializer):
-     
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
 
@@ -66,7 +65,7 @@ class LoginSerializer(serializers.Serializer):
 
         if not user:
             raise serializers.ValidationError("Invalid email or password.")
-        
+
         refresh = RefreshToken.for_user(user)
 
         return {

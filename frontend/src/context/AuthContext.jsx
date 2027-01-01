@@ -10,7 +10,7 @@ export function AuthProvider({children}){
 
     const [user, setUserState] = useState(() => getStoredUser())
 
-    function clearAuthStorage() {
+    function logout() {
         setUserState(null)
         clearStoredTokens()
     }
@@ -29,10 +29,7 @@ export function AuthProvider({children}){
             return tokens.access
         }
 
-        function onLogout() {
-            clearAuthStorage()
-        }
-        setAuthCallback({onTokenRefresh, onLogout})
+        setAuthCallback({onTokenRefresh, onLogout: logout})
     }, [])
 
     const loginMutation = useMutation({
@@ -59,8 +56,6 @@ export function AuthProvider({children}){
         },
         onSuccess: ({tokens, user}) => {
             setUserState(user)
-            
-            setAccessToken(tokens.access)
             setRefreshToken(tokens.refresh)
             setStoredUser(user)
         }
@@ -78,10 +73,6 @@ export function AuthProvider({children}){
             return res.json()
         }
     })
-
-    function logout() {
-        clearAuthStorage()
-    }
 
     const values = {
         user,

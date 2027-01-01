@@ -20,6 +20,7 @@ class GameSerializer(serializers.ModelSerializer):
             "positive_percent",
         ]
 
+
 class GameDetailsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Game
@@ -42,6 +43,7 @@ class GameDetailsSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
 
 class PriceHistorySerializer(serializers.ModelSerializer):
     class Meta:

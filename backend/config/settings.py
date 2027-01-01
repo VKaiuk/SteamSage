@@ -180,8 +180,7 @@ CELERY_ACCEPT_CONTENT = ["json"]
 
 CELERY_TASK_IGNORE_RESULT = True
 
-# SQLite does not handle many simultaneous writes well.
-# Start with one task execution slot per worker.
+# Run one task at a time. Steam limits how fast prices can be updated anyway.
 CELERY_WORKER_CONCURRENCY = 1
 
 # Limit how many immediate tasks the worker reserves

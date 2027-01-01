@@ -7,8 +7,8 @@ from django.db.models import Q, F
 from django.utils import timezone
 
 from .models import Game
-from .services.price_tracker import save_catalogue, save_prices
-from .services.steam_api import SteamTemporaryError, get_steam_game_list, get_prices
+from .services.price_tracker import save_prices
+from .services.steam_api import get_prices
 
 logger = logging.getLogger(__name__)
 
@@ -26,27 +26,6 @@ def game_due_for_update():
         Q(last_checked_at__lte=threshold)
     )
 
-
-@shared_task(
-    autoretry_for=(SteamTemporaryError,),
-    retry_backoff=60,
-    retry_backoff_max=900,
-    max_retries=3,
-    retry_jitter=True
-)
-def import_game():
-    last_appid = 0
-    total = 0
-
-    while True:
-        apps, last_appid = get_steam_game_list(last_appid)
-        save_catalogue(apps)
-        total += len(apps)
-
-        if not last_appid:
-            break
-
-    logger.info("Imported %s games from Steam", total)
 
 # A batch still waiting after 5 hours is dropped, because the next update is about to start.
 @shared_task(rate_limit="20/m", expires=5 * 60 * 60)

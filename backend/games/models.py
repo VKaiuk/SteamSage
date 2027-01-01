@@ -1,6 +1,5 @@
 from django.db import models
 
-# Create your models here.
 
 class Game(models.Model):
     steam_id = models.PositiveIntegerField(unique=True)
@@ -50,12 +49,13 @@ class Game(models.Model):
             models.Index(fields=["title", "id"]),
             models.Index(fields=["-review_count", "id"]),
             models.Index(fields=["-discount_percent"]),
-            models.Index(fields=['current_price']),
+            models.Index(fields=["current_price"]),
             models.Index(fields=["is_tracked", "last_checked_at"]),
         ]
 
     def __str__(self):
         return self.title
+
 
 class PriceHistory(models.Model):
     game = models.ForeignKey(

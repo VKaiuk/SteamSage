@@ -9,6 +9,7 @@ from games.services.steam_api import SteamAPIError, get_details
 
 BATCH_SIZE = 200
 
+
 class Command(BaseCommand):
     help = "Add images, descriptions and reviews to games that have no image"
 
